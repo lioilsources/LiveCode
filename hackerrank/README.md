@@ -4,6 +4,8 @@
 > neptá „proč", nikdo ti nenapoví. Jsi sám, běží čas, a hodnotí tě skryté testy.
 > Tenhle track tě připraví na to, jak test vypadá, co v Go na něm bolí, a hlavně
 > tě nechá **psát** — algoritmické vzory z prázdné stránky, dokud nejdou samy.
+>
+> Tytéž drilly a úlohy v Pythonu: [`py/hackerrank/`](../py/hackerrank/README.md).
 
 ## 1. Jak test typicky vypadá
 
