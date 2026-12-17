@@ -43,3 +43,8 @@ extend-exclude = [".venv"]
 [tool.ruff.lint]
 select = ["E", "F", "B", "UP", "ASYNC"]
 ignore = ["E501", "E402"]
+
+[tool.ruff.lint.per-file-ignores]
+# HackerRank runs an older Python, so that part uses typing.List / Optional on purpose
+"hackerrank/**" = ["UP006", "UP007", "UP035", "UP045"]
+"run/ref/hackerrank/**" = ["UP006", "UP007", "UP035", "UP045"]
