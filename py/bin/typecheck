@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""Type-check the project one mini-project directory at a time.
+
+Dozens of directories contain a module called `drill`, `task` or `main`, so a
+single mypy run over the whole tree would stop at "duplicate module". Tests are
+excluded in pyproject.toml.
+
+    uv run bin/typecheck                       # every examples/ and solution/ directory
+    uv run bin/typecheck tasks/06-lru-ttl-cache lessons/F2-typing-dataclasses-errors/exercise
+"""
+
+from __future__ import annotations
+
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+SKIP = {".venv", "run", "__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache"}
+
+
+def sources(directory: Path) -> list[Path]:
+    """Python files directly in `directory` or in its packages, without tests and nested solution/."""
+    out: list[Path] = []
+    for path in sorted(directory.rglob("*.py")):
+        rel = path.relative_to(directory).parts
+        if SKIP & set(rel) or "solution" in rel[:-1] or path.name.startswith("test_"):
+            continue
+        out.append(path)
+    return out
+
+
+def default_dirs() -> list[Path]:
+    found = []
+    for path in sorted(ROOT.rglob("*")):
+        if not path.is_dir() or SKIP & set(path.relative_to(ROOT).parts):
+            continue
+        if path.name in {"examples", "solution"}:
+            found.append(path)
+    return found
+
+
+def main(argv: list[str]) -> int:
+    dirs = [Path(a).resolve() for a in argv] or default_dirs()
+    failed = 0
+    for directory in dirs:
+        files = sources(directory)
+        if not files:
+            continue
+        # example scripts are independent programs; check each one on its own
+        batches = [[f] for f in files] if directory.name == "examples" else [files]
+        for batch in batches:
+            result = subprocess.run(
+                [sys.executable, "-m", "mypy", *[str(f.relative_to(directory)) for f in batch]],
+                cwd=directory,
+                capture_output=True,
+                text=True,
+                env=_env(),
+            )
+            if result.returncode != 0:
+                failed += 1
+                label = directory.relative_to(ROOT)
+                print(f"--- {label}\n{result.stdout}{result.stderr}", end="")
+    print(f"{'FAILED' if failed else 'OK'}: {failed} of {len(dirs)} directories with type errors")
+    return 1 if failed else 0
+
+
+def _env() -> dict[str, str]:
+    import os
+
+    env = dict(os.environ)
+    env["MYPY_CACHE_DIR"] = str(ROOT / ".mypy_cache")
+    return env
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

@@ -1,0 +1,45 @@
+[project]
+name = "py-interview-prep"
+version = "0.0.0"
+description = "Track F — Python + asyncio + FastAPI na live coding"
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi",
+    "httpx2",
+    "pydantic",
+    "pydantic-settings",
+    "uvicorn",
+]
+
+[dependency-groups]
+dev = [
+    "mypy",
+    "pytest",
+    "pytest-asyncio",
+    "ruff",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+python_files = ["test_*.py"]
+addopts = "-q --continue-on-collection-errors"
+
+[tool.mypy]
+python_version = "3.13"
+strict = true
+plugins = ["pydantic.mypy"]
+# tests are not type-checked; `mypy <dir>` looks only at the code next to them
+exclude = ['(^|/)test_[^/]*\.py$', '(^|/)\.venv/', '(^|/)run/']
+
+[tool.ruff]
+line-length = 110
+target-version = "py313"
+extend-exclude = [".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "B", "UP", "ASYNC"]
+ignore = ["E501", "E402"]
