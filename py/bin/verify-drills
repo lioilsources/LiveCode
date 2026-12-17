@@ -1,0 +1,75 @@
+#!/usr/bin/env python3
+"""Run drill tests against the reference solutions kept in run/ref/.
+
+Every file under run/ref/ mirrors a path in this project. For the duration of
+the test run it replaces the (empty) file of the same path; afterwards the
+original is always put back.
+
+    uv run bin/verify-drills                              # every drill
+    uv run bin/verify-drills lessons/F3-asyncio-runtime   # only paths with this prefix
+    uv run bin/verify-drills hackerrank -x                # extra arguments go to pytest
+"""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+REF = ROOT / "run" / "ref"
+SKIP = {".venv", "run", "solution", "__pycache__"}
+
+
+def main(argv: list[str]) -> int:
+    prefix = argv[0].rstrip("/") if argv and not argv[0].startswith("-") else ""
+    pytest_args = argv[1:] if prefix else argv
+
+    refs = sorted(
+        p
+        for p in REF.rglob("*")
+        if p.is_file() and "__pycache__" not in p.parts and str(p.relative_to(REF)).startswith(prefix)
+    )
+    if not refs:
+        print(f"no reference solutions under run/ref/{prefix}", file=sys.stderr)
+        return 2
+
+    drills = {
+        t.parent.relative_to(ROOT)
+        for t in ROOT.rglob("test_drill.py")
+        if not SKIP & set(t.relative_to(ROOT).parts) and str(t.relative_to(ROOT)).startswith(prefix)
+    }
+    covered = {r.relative_to(REF).parent for r in refs}
+    for missing in sorted(drills - covered):
+        print(f"WARNING: no reference solution for {missing}", file=sys.stderr)
+
+    swapped: list[tuple[Path | None, Path]] = []
+    with tempfile.TemporaryDirectory() as tmp:
+        try:
+            for ref in refs:
+                rel = ref.relative_to(REF)
+                target = ROOT / rel
+                if not target.parent.is_dir():
+                    print(f"WARNING: {rel} has no matching directory", file=sys.stderr)
+                    continue
+                backup: Path | None = None
+                if target.exists():
+                    backup = Path(tmp) / rel
+                    backup.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(target, backup)
+                shutil.copy2(ref, target)
+                swapped.append((backup, target))
+            dirs = sorted({str(t.parent.relative_to(ROOT)) for _, t in swapped})
+            return subprocess.call([sys.executable, "-m", "pytest", *dirs, *pytest_args], cwd=ROOT)
+        finally:
+            for backup, target in swapped:
+                if backup is None:
+                    target.unlink(missing_ok=True)
+                else:
+                    shutil.copy2(backup, target)
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
