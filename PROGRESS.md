@@ -46,6 +46,19 @@
 | D6 | Testování & data | 🟡 materiály hotové, **čeká: drilly + exercise** |
 | D7 | Mock interview (`ts/tasks/` 8 úloh, `ts/interview/`) | 🟡 materiály hotové, **čeká: řešit se stopkami** |
 
+### Track F — Python + asyncio + FastAPI (`py/`, týden před live codingem)
+
+| Den | Lekce | Stav |
+|---|---|---|
+| F1 | Python pro Go vývojáře | 🟡 materiály hotové, **čeká: drilly + exercise** |
+| F2 | Typy, dataclasses, chyby, kolekce | 🟡 materiály hotové, **čeká: drilly + exercise** |
+| F3 | asyncio & runtime | 🟡 materiály hotové, **čeká: drilly + exercise** |
+| F4 | FastAPI základy | 🟡 materiály hotové, **čeká: drilly + exercise** |
+| F5 | FastAPI request pipeline | 🟡 materiály hotové, **čeká: drilly + exercise** |
+| F6 | Testování & data | 🟡 materiály hotové, **čeká: drilly + exercise** |
+| F7 | Mock interview (`py/tasks/` 8 úloh, `py/interview/`) | 🟡 materiály hotové, **čeká: řešit se stopkami** |
+| FH | HackerRank v Pythonu (`py/hackerrank/`: 8 drillů, 8 úloh) | 🟡 materiály hotové, **čeká: projet 3×** |
+
 ## Session log
 
 ### 2026-08-01 — Setup + Lekce 1 zahájena
@@ -122,6 +135,33 @@
   D7 úlohy 01 + 02 se stopkami, pak THEORY_QA nahlas. Den před pohovorem:
   cheatsheet sekce 6–9 naslepo, úloha 01 ještě jednou, nic nového.
 
+### 2026-12-17 — Track F založen (Python + asyncio + FastAPI)
+
+- Podnět: mít pro Python totéž, co už je pro Go a TS. Plán: týden, 1 lekce denně
+  (`py/README.md`).
+- Setup `py/`: Python 3.13 přes `uv`, **FastAPI 0.168** (Starlette 1.x), Pydantic 2,
+  pytest 9 + pytest-asyncio, mypy 2 (strict), ruff. HTTP klient je `httpx2`
+  (pokračování `httpx` se stejným API; `TestClient` ho vyžaduje).
+- Vytvořeno: 6 lekcí (LESSON.md + 20 spustitelných examples + 36 drillů +
+  6 exercises se `solution/`), 8 úloh na čas se `solution/`,
+  `py/interview/THEORY_QA.md` (16 otázek), `GOTCHAS.md` (15 „co to vypíše"),
+  `py/cheatsheet/PY_FASTAPI_CHEATSHEET.md`. K tomu Python verze Tracku C:
+  `py/hackerrank/` (stejných 8 drillů a 8 úloh) a `py/cheatsheet/PY_ALGO_CHEATSHEET.md`.
+- Ověřeno: všechna `solution/` 433/433 zelená (`uv run pytest --solutions`),
+  44 drillů proti referenčním řešením 396/396 (`uv run bin/verify-drills`, pak
+  vráceny do prázdna), ukázkové testy F6 55/55, pět kol pod zátěží CPU bez
+  vratkého testu, 20 examples spuštěno, mypy strict i ruff čisté, výstupy
+  v GOTCHAS porovnány se skutečným během.
+- Zjištění: desítky adresářů mají modul jménem `drill` nebo `main`, takže
+  `py/conftest.py` adresáře při testech izoluje a `solution/` přeskakuje, dokud se
+  na něj neukáže. Na FastAPI 0.168 platí: chybějící token dává 401 (ne 403),
+  úklid `yield` dependency běží až po odeslání odpovědi a po background tascích,
+  rozbitý JSON dá 422 ještě před dependencies, nevalidní pole až po nich.
+- Referenční řešení drillů nejsou v repu (gitignorované `py/run/ref/`).
+- **Doporučený plán:** F1–F6 po dni (výklad 30 min, drilly 2 kola, exercise);
+  F7 úlohy 01 + 02 se stopkami, pak THEORY_QA nahlas. Den před pohovorem:
+  cheatsheet sekce 5–8 naslepo, úloha 01 ještě jednou, nic nového.
+
 ## Otázky k zopakování (spaced repetition)
 
 ### Track A
@@ -155,3 +195,19 @@
 22. Nakresli M → G → I → P → H → I → F. Kde vzniká 401 a kde 403? Proč je `APP_GUARD` lepší než `useGlobalGuards(new X())`?
 23. E2E test pustí nevalidní email jako 201, produkce vrací 400. Příčina a trvalá oprava?
 
+### Track F
+27. `def add(item, bucket=[])` — co vypíše `add(1), add(2), add(3, [])` a proč? Jak funkci opravíš?
+28. Handler začíná `limit = limit or 20`. Jaký vstup ten bug odhalí? Proč `is None`, ale nikdy `is` na čísla a stringy?
+29. `Protocol` vs `ABC`: kdo a kdy ti řekne, že chybí metoda? Proč má `HasId` deklarovat `id` jako `@property`?
+30. Python obdoba `fmt.Errorf("…: %w", err)` a `errors.As`? Co `except Exception` nechytí?
+31. `xs = xs.sort(); print(xs)` a `g = (n * n for n in range(3)); print(sum(g), sum(g))` — co vypíšou?
+32. `await asyncio.gather(*(fetch(u) for u in urls))`, třetí selže. Co je s ostatními, čím docílíš `errgroup.WithContext` a jaká výjimka pak vyletí?
+33. `f(); print("a"); t = asyncio.create_task(f()); print("b"); await asyncio.sleep(0); print("c")` — co vypíše a čím se liší JavaScript?
+34. Worker má holé `except:`. Proč se služba při deployi neukončí a `asyncio.timeout()` nevyhodí `TimeoutError`?
+35. `GET /items/abc` na routu s `item_id: int`: jaký status a tělo, kdo to zařídil? Čím se to liší od `@Param('id') id: number` v Nestu?
+36. `Depends(BooksService)` a `GET /books` je prázdný i po úspěšném `POST`. Proč? Dvě opravy.
+37. Synchronní DB driver v `async def` handleru, 10 souběžných requestů po 200 ms. Co se stane a jaké máš tři opravy?
+38. Nakresli cestu `POST /orders`. Kde vznikne 401, 404, 422 a 500? Kdy proběhne background task a úklid `yield` dependency?
+39. Proč je auth dependency, a ne middleware? Co se stane po `raise HTTPException(401)` v middleware?
+40. Test zavolá `monkeypatch.setattr(rates, "fetch_rate", fake)`, ale `checkout.py` volá dál skutečné API. Proč? Oprava v testu a návrhem kódu?
+41. Dva testy sdílejí modulové `app` a jeden nastaví `dependency_overrides`. Co uvidí druhý test a jak to opravíš natrvalo?
