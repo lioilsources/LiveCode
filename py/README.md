@@ -73,10 +73,13 @@ uv run pytest lessons/F1-py-basics/exercise                         # exercise (
 uv run pytest tasks/02-map-concurrency                              # úloha (tvoje řešení)
 uv run pytest tasks/02-map-concurrency/solution                     # vzorové řešení
 uv run pytest --solutions                                           # všechna vzorová řešení
-uv run mypy lessons/F2-typing-dataclasses-errors/drills/01-generic-fn    # typy (testy se nekontrolují)
+uv run mypy lessons/F2-typing-dataclasses-errors/drills/01-generic-fn    # typy v drillu (testy se nekontrolují)
+uv run bin/typecheck tasks/06-lru-ttl-cache                         # typy tam, kde je i solution/
+uv run ruff check lessons/F1-py-basics/drills                       # lint
 ```
 
 `solution/` se přeskakuje, dokud na něj neukážeš cestou nebo nedáš `--solutions`.
+Holé `mypy` nad adresářem se `solution/` hlásí duplicitní modul, proto `bin/typecheck`.
 Každý adresář s testem je samostatný mini-projekt: test importuje kód vedle sebe
 (`from drill import …`, `from main import app`) a `conftest.py` v kořeni hlídá,
 aby se desítky modulů jménem `drill` navzájem nepletly.
