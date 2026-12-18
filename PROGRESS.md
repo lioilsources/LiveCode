@@ -59,6 +59,19 @@
 | F7 | Mock interview (`py/tasks/` 8 úloh, `py/interview/`) | 🟡 materiály hotové, **čeká: řešit se stopkami** |
 | FH | HackerRank v Pythonu (`py/hackerrank/`: 8 drillů, 8 úloh) | 🟡 materiály hotové, **čeká: projet 3×** |
 
+### Track G — C# + async/await + ASP.NET Core (`cs/`, týden před live codingem)
+
+| Den | Lekce | Stav |
+|---|---|---|
+| G1 | C# pro Go vývojáře | 🟡 materiály hotové, **čeká: drilly + exercise** |
+| G2 | Typy, generika, chyby, LINQ | 🟡 materiály hotové, **čeká: drilly + exercise** |
+| G3 | async/await & runtime | 🟡 materiály hotové, **čeká: drilly + exercise** |
+| G4 | ASP.NET Core základy | 🟡 materiály hotové, **čeká: drilly + exercise** |
+| G5 | ASP.NET Core request pipeline | 🟡 materiály hotové, **čeká: drilly + exercise** |
+| G6 | Testování & data | 🟡 materiály hotové, **čeká: drilly + exercise** |
+| G7 | Mock interview (`cs/tasks/` 8 úloh, `cs/interview/`) | 🟡 materiály hotové, **čeká: řešit se stopkami** |
+| GH | HackerRank v C# (`cs/hackerrank/`: 8 drillů, 8 úloh) | 🟡 materiály hotové, **čeká: projet 3×** |
+
 ## Session log
 
 ### 2026-08-01 — Setup + Lekce 1 zahájena
@@ -162,6 +175,36 @@
   F7 úlohy 01 + 02 se stopkami, pak THEORY_QA nahlas. Den před pohovorem:
   cheatsheet sekce 5–8 naslepo, úloha 01 ještě jednou, nic nového.
 
+### 2026-12-18 — Track G založen (C# + async/await + ASP.NET Core)
+
+- Podnět: mít i pro C# totéž co pro Go, TS a Python. Plán: týden, 1 lekce denně
+  (`cs/README.md`).
+- Setup `cs/`: .NET 10 SDK, C# 14, ASP.NET Core 10, xUnit 2.9, TestServer,
+  EF Core 10 se SQLite, `FakeTimeProvider`. Každý drill, exercise a úloha je
+  malý samostatný projekt (kód + testy vedle sebe), společné nastavení
+  v `Directory.Build.props`, verze v `Directory.Packages.props`. Ukázky jsou
+  jednosouborové programy (`dotnet run soubor.cs`).
+- Vytvořeno: 6 lekcí (LESSON.md + 21 spustitelných ukázek + 4 testové ukázky
+  v G6 + 36 drillů + 6 exercises se `solution/`), 8 úloh na čas se `solution/`,
+  `cs/interview/THEORY_QA.md` (16 otázek), `GOTCHAS.md` (15 „co to vypíše"),
+  `cs/cheatsheet/CS_ASPNET_CHEATSHEET.md`, C# verze Tracku C
+  (`cs/hackerrank/`, 8 drillů a 8 úloh) a `cs/cheatsheet/CS_ALGO_CHEATSHEET.md`.
+- Ověřeno: všechna `solution/` 498/498 zelená (`bin/test --solutions`),
+  44 drillů proti referenčním řešením 407/407 (`bin/verify-drills`, pak vráceny
+  do prázdna), testové ukázky G6 52/52, 21 ukázek doběhlo, čistý rebuild všech
+  projektů s varováními jako chybami bez jediného varování, kostry se kompilují
+  a padají až v testech, výstupy v GOTCHAS porovnány se skutečným během.
+- Zjištění na .NET 10: `AddValidation()` tiše přeskočí neveřejné typy (DTO musí
+  být `public`); rozbitý JSON i neparsovatelný query parametr dají 400 bez těla,
+  nesplněné omezení routy (`{id:int}`) 404; autorizace běží před bindingem
+  (nepřihlášený s rozbitým tělem dostane 401); vestavěný rate limiter vrací
+  bez nastavení 503; po `await sem.WaitAsync(ct)` je potřeba ještě
+  `ct.ThrowIfCancellationRequested()`, jinak uvolněný slot předběhne zrušení.
+- Referenční řešení drillů nejsou v repu (gitignorované `cs/run/ref/`).
+- **Doporučený plán:** G1–G6 po dni (výklad 30 min, drilly 2 kola, exercise);
+  G7 úlohy 01 + 02 se stopkami, pak THEORY_QA nahlas. Den před pohovorem:
+  cheatsheet sekce 5–8 naslepo, úloha 01 ještě jednou, nic nového.
+
 ## Otázky k zopakování (spaced repetition)
 
 ### Track A
@@ -211,3 +254,23 @@
 39. Proč je auth dependency, a ne middleware? Co se stane po `raise HTTPException(401)` v middleware?
 40. Test zavolá `monkeypatch.setattr(rates, "fetch_rate", fake)`, ale `checkout.py` volá dál skutečné API. Proč? Oprava v testu a návrhem kódu?
 41. Dva testy sdílejí modulové `app` a jeden nastaví `dependency_overrides`. Co uvidí druhý test a jak to opravíš natrvalo?
+
+### Track G
+42. `class Point { public int X { get; set; } }`, `var b = a; b.X = 2;` a `HashSet` se dvěma `new() { X = 1 }`. Co vypíše `a.X`, `a == new Point { X = 2 }` a `set.Count`, a co se změní pro `struct` a pro `record`?
+43. „Díky nullable reference types tu nikdy nebude null." Kudy se null za běhu dostane do `string Name` a co s tím uděláš na hranici HTTP?
+44. Proč `stock["paper"]` hodí výjimku, když Go mapa vrátí nulu? Čtení s defaultem a počítadlo slov bez ohledu na velikost písmen.
+45. Interface vs abstract class. Proč jde `List<Dog>` předat jako `IEnumerable<Animal>`, ale ne jako `List<Animal>`?
+46. C# obdoba `fmt.Errorf("…: %w", err)` a `errors.As`. `throw ex;` vs `throw;`, a kdy proběhne filtr `when` vůči `finally`?
+47. `var q = list.Where(x => { n++; return x > 1; }); q.Count(); q.Count();` pro `[1, 2, 3]` — kolik je `n`? Kdy hodí `First`, `Single`, `SingleOrDefault`?
+48. `await Task.WhenAll(ids.Select(id => FetchAsync(id, ct)))`, třetí selže po 5 ms, ostatní trvají sekundu. Kdy jsi v `catch`, co chytíš, kde jsou ostatní chyby a jak z toho uděláš `errgroup.WithContext`?
+49. `var t = F(); Console.WriteLine("a"); await t; Console.WriteLine("b");`, kde `F` vypíše `f`, počká a vypíše `g`. Co se vypíše a čím se liší Python?
+50. `GetAsync(url).WaitAsync(TimeSpan.FromSeconds(2))` a worker s `catch (Exception e) { log(e); }`. Proč se worker při deployi neukončí a requesty dál běží? Oprav oba řádky.
+51. `GET /books/abc` na `{id:int}` vs `GET /raw/abc` na `{id}` s `int id`. Jaké statusy a těla a proč se liší?
+52. `BooksService` přes `AddScoped` a `GET /books` je prázdný i po `POST`. Proč, oprava, a co pak musíš v service ohlídat navíc oproti FastAPI?
+53. Singleton `ReportCache` dostane v konstruktoru scoped `AppDbContext`. Co se stane v Production, co v Development a jak to chytíš v testu?
+54. Nakresli cestu `POST /orders`: exception handler, routing, autentizace, autorizace, binding, validace, filtry, handler. Kde vznikne 400/401/403/404/405/500 a co dostane nepřihlášený s rozbitým tělem?
+55. Autentizace vs autorizace: proč nepřihlášený na admin routě dostane 401 a přihlášený bez role 403? Co je špatně na `TypedResults.Forbid()` v handleru?
+56. Service hodí `NotFoundException` a jindy `InvalidOperationException`. Co uvidí klient s `IExceptionHandler` + `AddProblemDetails` a co bez nich? Proč request-id nastavuješ v `OnStarting`?
+57. Test v `configure` registruje fake repozitář, ale endpoint vrací data z in-memory implementace, a „prázdný title → 400" dává 201. Jaké dvě chyby jsou v `App.Build` a v DTO?
+58. Zákazníci s počtem objednávek: bez `Include` všude 0, s opravou ve smyčce stránka trvá sekundy. Kolik SQL dotazů pošle která varianta a jak to napíšeš správně?
+59. `GET /users?page=3&size=500&sort=passwordHash` — co se má stát a kde? Proč by test nad EF InMemory providerem prošel, i když produkce selže?
