@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Obyčejná webová appka s Program.cs (top-level statements), jak ji vyrobí `dotnet new web`.
+    Sdílený Directory.Build.props dělá z každého projektu testovací projekt, tady to vypínáme:
+    IsTestProject=false → `dotnet test` ho přeskočí; GenerateProgramFile=false → vstupní bod je náš Program.cs.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>false</IsTestProject>
+    <GenerateProgramFile>false</GenerateProgramFile>
+  </PropertyGroup>
+</Project>
