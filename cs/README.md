@@ -78,7 +78,7 @@ dotnet test tasks/02-map-concurrency                                # úloha (tv
 dotnet test tasks/02-map-concurrency/solution                       # vzorové řešení
 bin/test --solutions                                                # všechna vzorová řešení
 bin/run-examples                                                    # všechny ukázky
-dotnet test tasks/01-todo-crud -- --filter "FullyQualifiedName~Create"   # jen část testů
+dotnet test tasks/01-todo-crud --filter "FullyQualifiedName~Create"      # jen část testů
 ```
 
 Každý adresář s testem je **samostatný malý projekt** (`Drill.csproj`, `Exercise.csproj`…):

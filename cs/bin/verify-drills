@@ -12,10 +12,12 @@ prefix="${1:-}"; prefix="${prefix%/}"
 
 backup="$(mktemp -d)"
 dirs=()
+overlaid=()
 restore() {
-  (cd "$backup" && find . -type f) | while IFS= read -r f; do cp "$backup/$f" "${f#./}"; done
-  (cd run/ref && find . -type f) | while IFS= read -r f; do
-    [[ -e "$backup/$f" ]] || rm -f "${f#./}"
+  # put back what was there before; remove only files this run created
+  local f
+  for f in ${overlaid[@]+"${overlaid[@]}"}; do
+    if [[ -e "$backup/$f" ]]; then cp "$backup/$f" "$f"; else rm -f "$f"; fi
   done
   rm -rf "$backup"
 }
@@ -25,6 +27,7 @@ while IFS= read -r f; do
   rel="${f#./}"
   [[ -z "$prefix" || "$rel" == "$prefix"* ]] || continue
   if [[ -e "$rel" ]]; then mkdir -p "$backup/$(dirname "$rel")"; cp "$rel" "$backup/$rel"; fi
+  overlaid+=("$rel")
   mkdir -p "$(dirname "$rel")"; cp "run/ref/$rel" "$rel"
   dirs+=("$(dirname "$rel")")
 done < <(cd run/ref && find . -type f -name '*.cs' | sort)
