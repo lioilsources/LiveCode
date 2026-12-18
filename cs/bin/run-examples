@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Run every single-file example (dotnet run file.cs) and report the ones that fail.
+#   bin/run-examples                      all lessons
+#   bin/run-examples lessons/G3-async-runtime
+set -uo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+failed=0; total=0
+while IFS= read -r f; do
+  total=$((total + 1))
+  if dotnet run "$f" > /dev/null 2>"run/example.err"; then
+    echo "ok    $f"
+  else
+    failed=$((failed + 1)); echo "FAIL  $f"; tail -5 run/example.err | sed 's/^/      /'
+  fi
+done < <(find "${1:-lessons}" -path '*/examples/*' -name '[0-9]*.cs' -not -path '*/bin/*' -not -path '*/obj/*' | sort)
+rm -f run/example.err
+echo "== $((total - failed)) of $total examples ran OK"
+((failed == 0))

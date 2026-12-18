@@ -1,0 +1,42 @@
+<Project>
+  <!--
+    Shared settings for every mini-project in Track G.
+    Each drill / exercise / task directory holds one tiny .csproj (code + tests together,
+    like a Go package with its _test.go files). Nested solution/ dirs are separate projects,
+    so the parent project must not compile them.
+    Single-file examples (dotnet run file.cs) get no test packages.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <DefaultItemExcludes>$(DefaultItemExcludes);solution/**</DefaultItemExcludes>
+    <IsTestProject Condition="'$(FileBasedProgram)' != 'true'">true</IsTestProject>
+    <PublishAot Condition="'$(FileBasedProgram)' == 'true'">false</PublishAot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <Using Include="System.Net.Http.Json" />
+    <Using Include="Microsoft.AspNetCore.Builder" />
+    <Using Include="Microsoft.AspNetCore.Hosting" />
+    <Using Include="Microsoft.AspNetCore.Http" />
+    <Using Include="Microsoft.AspNetCore.Routing" />
+    <Using Include="Microsoft.Extensions.Configuration" />
+    <Using Include="Microsoft.Extensions.DependencyInjection" />
+    <Using Include="Microsoft.Extensions.Hosting" />
+    <Using Include="Microsoft.Extensions.Logging" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(FileBasedProgram)' != 'true'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+    <Using Include="Xunit" />
+    <Using Include="Microsoft.AspNetCore.TestHost" />
+  </ItemGroup>
+</Project>
