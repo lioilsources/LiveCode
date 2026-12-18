@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Check the drill tests against reference solutions kept outside git (run/ref/<same path>).
+# Copies every file from run/ref over the drill, runs the tests, then always restores the drill.
+#
+#   bin/verify-drills                     all drills that have a reference
+#   bin/verify-drills lessons/G3          only drills under this prefix
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+prefix="${1:-}"; prefix="${prefix%/}"
+[[ -d run/ref ]] || { echo "no run/ref directory" >&2; exit 2; }
+
+backup="$(mktemp -d)"
+dirs=()
+restore() {
+  (cd "$backup" && find . -type f) | while IFS= read -r f; do cp "$backup/$f" "${f#./}"; done
+  (cd run/ref && find . -type f) | while IFS= read -r f; do
+    [[ -e "$backup/$f" ]] || rm -f "${f#./}"
+  done
+  rm -rf "$backup"
+}
+trap restore EXIT
+
+while IFS= read -r f; do
+  rel="${f#./}"
+  [[ -z "$prefix" || "$rel" == "$prefix"* ]] || continue
+  if [[ -e "$rel" ]]; then mkdir -p "$backup/$(dirname "$rel")"; cp "$rel" "$backup/$rel"; fi
+  mkdir -p "$(dirname "$rel")"; cp "run/ref/$rel" "$rel"
+  dirs+=("$(dirname "$rel")")
+done < <(cd run/ref && find . -type f -name '*.cs' | sort)
+((${#dirs[@]})) || { echo "no references under: ${prefix:-run/ref}" >&2; exit 2; }
+
+uniq=()
+while IFS= read -r d; do uniq+=("$d"); done < <(printf '%s\n' "${dirs[@]}" | sort -u)
+bin/test "${uniq[@]}"

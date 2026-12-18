@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Run the tests of one or more mini-projects in a single `dotnet test`.
+#
+#   bin/test                                   every project except solution/ dirs
+#   bin/test lessons/G1-cs-basics/drills       all drills of a lesson (unsolved ones show compile errors)
+#   bin/test --solutions                       only solution/ dirs (reference solutions)
+#   bin/test tasks/01-todo-crud/solution -- --filter "FullyQualifiedName~Create"
+#
+# Every directory with a .csproj is one project. They all share the name Drill/Exercise/…,
+# so the generated solution puts each into its own solution folder.
+set -euo pipefail
+root="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$root"
+
+solutions=0
+paths=()
+extra=()
+while (($#)); do
+  case "$1" in
+    --solutions) solutions=1 ;;
+    --) shift; extra=("$@"); break ;;
+    *) paths+=("${1%/}") ;;
+  esac
+  shift
+done
+((${#paths[@]})) || paths=(lessons tasks hackerrank)
+
+projects=()
+for p in "${paths[@]}"; do
+  [[ -e "$p" ]] || { echo "no such path: $p" >&2; exit 2; }
+  while IFS= read -r f; do
+    rel="${f#./}"
+    if ((solutions)); then
+      [[ "/$rel" == */solution/* ]] || continue
+    elif [[ "/$rel" == */solution/* && "/$p/" != */solution/* ]]; then
+      continue
+    fi
+    projects+=("$rel")
+  done < <(find "$p" -name '*.csproj' -not -path '*/bin/*' -not -path '*/obj/*' -not -path '*/run/*' | sort)
+done
+((${#projects[@]})) || { echo "no projects under: ${paths[*]}" >&2; exit 2; }
+
+mkdir -p run
+sln="run/test-$$.slnx"
+trap 'rm -f "$sln"' EXIT
+{
+  echo "<Solution>"
+  for proj in "${projects[@]}"; do
+    folder="$(dirname "$proj" | tr '/' '~')"
+    echo "  <Folder Name=\"/$folder/\"><Project Path=\"../$proj\" /></Folder>"
+  done
+  echo "</Solution>"
+} > "$sln"
+echo "== ${#projects[@]} project(s)"
+dotnet test "$sln" ${extra[@]+"${extra[@]}"}
